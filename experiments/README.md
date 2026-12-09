@@ -36,6 +36,14 @@ python starter/score.py runs/test_force/boxed_15000.jsonl --baseline baseline/ma
 python starter/score.py runs/dev_force/*.jsonl --baseline runs/dev_baseline/dev.jsonl
 ```
 
+## 4. Check the parameter counts (Ibex environment; builds the model on the meta device)
+
+```bash
+python experiments/check_params.py
+```
+
+Prints 752,393,024 parameters and compares every tensor name and shape with the downloaded checkpoint.
+
 ## Results (job 57350025, 2026-12-06, seed 0)
 
 | MATH-500, k = 2 | baseline | forced (boxed cue, B = 15,000) |
