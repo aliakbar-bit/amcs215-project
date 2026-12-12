@@ -1,0 +1,254 @@
+{
+  "baseline": {
+    "samples": 1000,
+    "problems": 500,
+    "accuracy": 0.091,
+    "accuracy_se": 0.011166350108674679,
+    "unfinished": 0.907,
+    "accuracy_finished": 0.967741935483871,
+    "n_finished": 93,
+    "mean_tokens": 15721.689,
+    "finished_wrong": 3,
+    "closed_thinking_but_unfinished": 7,
+    "median_tokens_finished": 9305.0
+  },
+  "finished_by_level": {
+    "1": {
+      "finished": 0.3023255813953488,
+      "se": 0.060313721361054014,
+      "n_problems": 43
+    },
+    "2": {
+      "finished": 0.17777777777777778,
+      "se": 0.0356070164422624,
+      "n_problems": 90
+    },
+    "3": {
+      "finished": 0.11904761904761904,
+      "se": 0.028326175720412027,
+      "n_problems": 105
+    },
+    "4": {
+      "finished": 0.03515625,
+      "se": 0.012626809712327134,
+      "n_problems": 128
+    },
+    "5": {
+      "finished": 0.0037313432835820895,
+      "se": 0.0037313432835820903,
+      "n_problems": 134
+    }
+  },
+  "finished_by_subject": {
+    "algebra": {
+      "finished": 0.1935483870967742,
+      "se": 0.03067861577524255,
+      "n_problems": 124
+    },
+    "counting_and_probability": {
+      "finished": 0.013157894736842105,
+      "se": 0.01315789473684211,
+      "n_problems": 38
+    },
+    "geometry": {
+      "finished": 0.04878048780487805,
+      "se": 0.02345778544106262,
+      "n_problems": 41
+    },
+    "intermediate_algebra": {
+      "finished": 0.015463917525773196,
+      "se": 0.00883460644381578,
+      "n_problems": 97
+    },
+    "number_theory": {
+      "finished": 0.008064516129032258,
+      "se": 0.00806451612903226,
+      "n_problems": 62
+    },
+    "prealgebra": {
+      "finished": 0.18292682926829268,
+      "se": 0.03832557079601884,
+      "n_problems": 82
+    },
+    "precalculus": {
+      "finished": 0.05357142857142857,
+      "se": 0.03036191711884685,
+      "n_problems": 56
+    }
+  },
+  "clustering": {
+    "both_unfinished_obs": 434,
+    "both_unfinished_exp": 415.42284103732095,
+    "both_finished_obs": 27,
+    "both_finished_exp": 8.42284103732101
+  },
+  "asymptote": {
+    "problems": 42,
+    "samples": 84,
+    "finished": 0,
+    "expected_finished": 6.6765,
+    "p_value": 0.0035
+  },
+  "budget_curve": [
+    {
+      "budget": 1024,
+      "accuracy": 0.002,
+      "se": 0.0014127958040594316,
+      "finished": 0.002
+    },
+    {
+      "budget": 2048,
+      "accuracy": 0.004,
+      "se": 0.002445395657115567,
+      "finished": 0.004
+    },
+    {
+      "budget": 3072,
+      "accuracy": 0.01,
+      "se": 0.003978902276590027,
+      "finished": 0.011
+    },
+    {
+      "budget": 4096,
+      "accuracy": 0.015,
+      "se": 0.004753439847180305,
+      "finished": 0.016
+    },
+    {
+      "budget": 5120,
+      "accuracy": 0.022,
+      "se": 0.005753103196778723,
+      "finished": 0.023
+    },
+    {
+      "budget": 6144,
+      "accuracy": 0.027,
+      "se": 0.006294540688959753,
+      "finished": 0.028
+    },
+    {
+      "budget": 7168,
+      "accuracy": 0.033,
+      "se": 0.006994271919174912,
+      "finished": 0.034
+    },
+    {
+      "budget": 8192,
+      "accuracy": 0.038,
+      "se": 0.00743118058519503,
+      "finished": 0.039
+    },
+    {
+      "budget": 9216,
+      "accuracy": 0.045,
+      "se": 0.00819049255763494,
+      "finished": 0.046
+    },
+    {
+      "budget": 10240,
+      "accuracy": 0.05,
+      "se": 0.008783752536201964,
+      "finished": 0.051
+    },
+    {
+      "budget": 11264,
+      "accuracy": 0.057,
+      "se": 0.009416971844358187,
+      "finished": 0.058
+    },
+    {
+      "budget": 12288,
+      "accuracy": 0.06,
+      "se": 0.009538446620276055,
+      "finished": 0.061
+    },
+    {
+      "budget": 13312,
+      "accuracy": 0.067,
+      "se": 0.010011116066142653,
+      "finished": 0.069
+    },
+    {
+      "budget": 14336,
+      "accuracy": 0.076,
+      "se": 0.010424266432767471,
+      "finished": 0.079
+    },
+    {
+      "budget": 15360,
+      "accuracy": 0.083,
+      "se": 0.010744901386779837,
+      "finished": 0.086
+    },
+    {
+      "budget": 16384,
+      "accuracy": 0.091,
+      "se": 0.011166350108674679,
+      "finished": 0.093
+    }
+  ],
+  "wait_per_1000_words": {
+    "finished": {
+      "0-0.2": 6.013420711534902,
+      "0.4-0.6": 11.28621110999573,
+      "0.8-1.0": 12.501319610802279
+    },
+    "unfinished": {
+      "0-0.2": 11.53791089308783,
+      "0.4-0.6": 28.646179615453562,
+      "0.8-1.0": 67.93933073977318
+    }
+  },
+  "wait_per_1000_words_levels123_last_fifth": {
+    "finished": 12.396912722359703,
+    "unfinished": 80.58193994051261,
+    "n_finished": 83,
+    "n_unfinished": 393
+  },
+  "verbatim_ending": {
+    "share": 0.10143329658213891,
+    "n": 92
+  },
+  "wait_burst": {
+    "theta": 35,
+    "finished_crossing": 0.045454545454545456,
+    "unfinished_crossing": 0.5920617420066152,
+    "onset_tokens_p10_p50_p90": [
+      6211.401378339372,
+      10161.548387096775,
+      14715.613668371947
+    ]
+  },
+  "wait_burst_sensitivity": {
+    "Low": {
+      "theta": 30,
+      "finished_crossing": 0.09090909090909091,
+      "unfinished_crossing": 0.7398015435501654,
+      "onset_median": 9219.368421052632
+    },
+    "High": {
+      "theta": 50,
+      "finished_crossing": 0.011363636363636364,
+      "unfinished_crossing": 0.2921719955898567,
+      "onset_median": 12927.42908117752
+    }
+  },
+  "answer_stated": {
+    "unfinished_true": 0.237045203969129,
+    "unfinished_control": 0.04851157662624035,
+    "unfinished_true_level12": 0.4326923076923077,
+    "unfinished_control_level12": 0.0673076923076923,
+    "finished_correct_recall": 0.8111111111111111,
+    "finished_control": 0.15053763440860216,
+    "first_statement_tokens_p10_p25_p50_p75_p90": [
+      865.6978374198524,
+      2061.864800737012,
+      5137.341003171872,
+      9069.825750522334,
+      13411.622130534422
+    ],
+    "share_with_burst": 0.5209302325581395,
+    "statement_before_burst": 0.8214285714285714,
+    "net_points_if_stopped_at_first_statement": 17.1
+  }
+}
