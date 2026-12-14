@@ -25,16 +25,16 @@
 \begin{center}
 {\large AMCS 215 -- Mathematical Foundations of Machine Learning}\\[2pt]
 Course project, due December 16, 2026\\[10pt]
-{\LARGE\bfseries Thinking loops in Qwen3.5-0.8B:\\[3pt] model description and analysis of non-terminating generations}\\[14pt]
+{\LARGE\bfseries Thinking loops in Qwen3.5-0.8B:\\[3pt] model description, analysis and a fix}\\[14pt]
 \renewcommand{\arraystretch}{1.9}
 \begin{tabular}{@{}p{8.4cm}p{8.4cm}@{}}
-\textbf{Name: Ali Akbar} \nameA & \textbf{Name: Hassan Almosapeeh} \nameB \\
-\textbf{Student ID: 190449} \idA & \textbf{Student ID: 196700} \idB \\
+\textbf{Name: Ali Akbar} & \textbf{Name: Hassan Almosapeeh} \\
+\textbf{Student ID: 190449} & \textbf{Student ID: 196700} \\
 \end{tabular}
 \end{center}
 \vspace{4pt}\hrule\vspace{6pt}
 
-\textbf{Overview.} Qwen3.5-0.8B is a hybrid language model with 18 Gated DeltaNet layers and 6 gated softmax-attention layers. In thinking mode with the recommended sampling parameters it reaches only \accBase{}\% accuracy on MATH-500, because \unfPct{}\% of its samples never finish thinking within 16\,384 tokens. Section~\ref{sec:model} describes the model in mathematical notation, from token ids to the next-token distribution. Section~\ref{sec:loops} analyses the non-terminating generations of the baseline.
+\textbf{Overview.} Qwen3.5-0.8B is a hybrid language model with 18 Gated DeltaNet layers and 6 gated softmax-attention layers. In thinking mode with the recommended sampling parameters it reaches only \accBase{}\% accuracy on MATH-500, because \unfPct{}\% of its samples never finish thinking within 16\,384 tokens. Section~\ref{sec:model} describes the model in mathematical notation, from token ids to the next-token distribution. Section~\ref{sec:loops} analyses the non-terminating generations of the baseline. Sections~\ref{sec:fix}--\ref{sec:limits} propose a fix, forcing the end of thinking, which raises MATH-500 accuracy from \accBase{}\% to 48.4\%.
 
 \section{The model in mathematical notation}\label{sec:model}
 
@@ -91,7 +91,7 @@ Split each into $H=16$ heads of size 128 (index $i$), and set $\vect{q}_{t,i}=\l
 S_{t,i}=\alpha_{t,i}\big(\Id-\beta_{t,i}\,\vect{k}_{t,i}\vect{k}_{t,i}^{\top}\big)S_{t-1,i}+\beta_{t,i}\,\vect{k}_{t,i}\vect{v}_{t,i}^{\top},\qquad
 \vect{o}_{t,i}=S_{t,i}^{\top}\vect{q}_{t,i}\in\R^{d_v}.
 \end{equation}
-Equivalently, $S\leftarrow \alpha S$, then $S\leftarrow S+\beta\,\vect{k}\,(\vect{v}-S^\top\vect{k})^\top$: the state first reads what it already predicts for key $\vect{k}$ and writes only the correction (the delta rule), after a data-dependent decay. (Training and prefill use an equivalent chunked algorithm with chunk size 64.)
+Equivalently, $S\leftarrow \alpha S$, then $S\leftarrow S+\beta\,\vect{k}\,(\vect{v}-S^\top\vect{k})^\top$: the state first reads what it already predicts for key $\vect{k}$ and writes only the correction (the delta rule), after a data-dependent decay. This is one gradient step of size $\beta$ on $\tfrac12\|S^\top\vect{k}-\vect{v}\|^2$ from the decayed state. Since $\|\vect{k}\|\approx1$, the matrix $\Id-\beta\vect{k}\vect{k}^\top$ has eigenvalue $1-\beta$ along $\vect{k}$ and 1 on its orthogonal complement: old content is erased mainly in the direction being rewritten, while $\alpha$ forgets uniformly. (Training and prefill use an equivalent chunked algorithm with chunk size 64.)
 
 \emph{Gated output.} $\vect{y}_{t,i}=\big(\vect{o}_{t,i}/\sqrt{\tfrac1{d_v}\|\vect{o}_{t,i}\|^2+\varepsilon}\big)\odot\vect{w}_n\odot\silu(\vect{z}_{t,i})$ with $\vect{w}_n\in\R^{128}$ shared by all heads (initialised at $\vect{1}$, not zero-centred), and
 \[
@@ -164,9 +164,9 @@ The baseline reproduces the numbers given in the project description: accuracy \
 
 \subsection{What the loops look like, and when they start}
 
-\textbf{Mostly not verbatim.} Only \verbPct{}\% of the unfinished samples (\verbN{}) end in verbatim repetition (more than half of the word 6-grams in the last 500 words already occurred earlier). The typical loop is the one in the project examples: the model keeps interrupting itself with ``Wait, \dots'' and re-derives the same quantities in new words.
+\textbf{Mostly not verbatim.} Only \verbPct{}\% of the unfinished samples (\verbN{}) end in verbatim repetition (more than half of the word 6-grams in the last 500 words already occurred earlier). The typical loop is the one in the project examples: the model keeps interrupting itself with ``Wait, \dots'' and re-derives the same quantities in new words. A stricter test, an exact word cycle at the end of the text, finds 82 samples (9.0\%), so the conclusion does not depend on the definition.
 
-\textbf{Runaway ``Wait'' density.} The number of ``Wait'' per 1\,000 words grows along every generation, but much faster in unfinished ones (Fig.~\ref{fig:loops}d): in the first fifth of the thinking it is \waitFinFirst{} (finished) versus \waitUnfFirst{} (unfinished), in the last fifth \waitFinLast{} versus \waitUnfLast{}, i.e.\ a ``Wait'' about every 15 words in the tail. Restricted to levels 1--3, so that problem difficulty is matched more closely, the last-fifth values are \waitFinLastLow{} versus \waitUnfLastLow{}.
+\textbf{Runaway ``Wait'' density.} The number of ``Wait'' per 1\,000 words grows along every generation, but much faster in unfinished ones (Fig.~\ref{fig:loops}d): in the first fifth of the thinking it is \waitFinFirst{} (finished) versus \waitUnfFirst{} (unfinished), in the last fifth \waitFinLast{} versus \waitUnfLast{}, i.e.\ on average a ``Wait'' about every 15 words in the tail. Restricted to levels 1--3, so that problem difficulty is matched more closely, the last-fifth values are \waitFinLastLow{} versus \waitUnfLastLow{}.
 
 \textbf{Onset.} We call \emph{burst} the first sliding window of 1\,000 words with at least $\theta$ ``Wait''. We set $\theta^*=\thetaStar{}$, the smallest multiple of 5 that at most 5\% of the finished samples ever reach (\burstFinPct{}\% do). With it, \burstUnfPct{}\% of the unfinished samples enter a burst, at a median of \burstOnsetMed{} tokens. The result is sensitive to $\theta$, as expected for a gradual drift: with $\theta=\thetaLow{}$ the numbers are \burstFinPctLow{}\% / \burstUnfPctLow{}\% / \burstOnsetMedLow{} tokens, with $\theta=\thetaHigh{}$ they are \burstFinPctHigh{}\% / \burstUnfPctHigh{}\% / \burstOnsetMedHigh{} tokens (finished crossing / unfinished crossing / median onset). The burst is only one signature, and the loops are not a sharp switch.
 
@@ -187,7 +187,7 @@ The baseline reproduces the numbers given in the project description: accuracy \
 
 \subsection{Does the model already have the answer when it loops?}
 
-We search each unfinished sample for a line that uses conclusion language (``answer'', ``boxed'', ``final'', ``result'', ``solution'') and contains the gold answer after normalisation. The detector is conservative: it recovers \stmtRecall{}\% of the correct finished samples, and it fires on \stmtCtl{}\% of the unfinished samples if a wrong answer (another problem of the same level) is substituted, a control rate we compare against. It fires on \stmtUnf{}\% of the unfinished samples (\stmtLow{}\% against a control of \stmtLowCtl{}\% at levels 1--2). The first statement comes at a median of \stmtMed{} tokens (Fig.~\ref{fig:loops}e), leaving \stmtLeft{}\% of the budget unused, and for \stmtBefore{}\% of the samples that later enter a burst the correct answer was stated before the burst began. A rule that stopped each such sample at its first correct statement would add about \stmtNet{} accuracy points to the baseline (fires minus control, as a share of all samples). This is an oracle bound, because it uses the gold answer to decide when to stop, and the detector's limited recall means the true headroom is probably larger; the other unfinished samples either never solve the problem or state the answer without these words.
+We search each unfinished sample for a line that uses conclusion language (``answer'', ``boxed'', ``final'', ``result'', ``solution'') and contains the gold answer after normalisation. The detector is conservative: it recovers \stmtRecall{}\% of the correct finished samples, and it fires on \stmtCtl{}\% of the unfinished samples if a wrong answer (another problem of the same level) is substituted, a control rate we compare against. It fires on \stmtUnf{}\% of the unfinished samples (\stmtLow{}\% against a control of \stmtLowCtl{}\% at levels 1--2). The first statement comes at a median of \stmtMed{} tokens (Fig.~\ref{fig:loops}e), leaving \stmtLeft{}\% of the budget unused, and for \stmtBefore{}\% of the samples that later enter a burst the correct answer was stated before the burst began. A rule that stopped each such sample at its first correct statement would add about \stmtNet{} accuracy points to the baseline (fires minus control, as a share of all samples). This is an oracle bound, because it uses the gold answer to decide when to stop, and the detector's limited recall means the true headroom is probably larger; the other unfinished samples either never solve the problem or state the answer without these words. A looser detector (the gold answer anywhere in the thinking, for the 438 unfinished samples whose answer has at least 3 characters and is not in the problem) fires on 36.1\%, against 3.2\% for another problem's answer.
 
 \subsection{Dependence on the budget}
 
@@ -214,18 +214,103 @@ H8: the fixed-size DeltaNet state cannot record what has been verified, whereas 
 
 \textbf{Caveats.} The Wait and answer detectors are word-level proxies; token positions are estimated; unfinished samples come from harder problems, so group comparisons are matched only on level in the one check above; and later positions contain fewer finished samples (those that ended earlier), which is why Fig.~\ref{fig:loops}d is cut where fewer than 10 remain. H6--H8, and with them the dependence on the sampling parameters, require running the model and are not covered here.
 
-% TODO (partner): the sections on the proposed fixes (methods and why they should work), the results
-% (accuracy +- SE, unfinished fraction, mean tokens, paired comparison with the baseline) and the limitations go here,
-% before the appendix. Add their commands to the appendix below.
+\section{Proposed fix: forcing the end of thinking}\label{sec:fix}
+
+\subsection{Method}
+Fix a thinking budget $B<16\,384$. If the model has not produced \texttt{</think>} after $B$ tokens $y_{1:B}$, we stop sampling, append a fixed string $c$, and continue generating at most 1\,024 tokens with the baseline sampling parameters. Samples that close their thinking within $B$ tokens are unchanged. We compare two strings:
+\begin{itemize}
+\item \emph{plain}: $c=$ \texttt{</think>};
+\item \emph{boxed}: $c=$ ``I have spent enough time thinking. I will state my best answer now.'', then \texttt{</think>}, then ``The final answer is \verb|$\boxed{|''.
+\end{itemize}
+
+\subsection{Why it should work}
+Let $\tau$ be the position of \texttt{</think>} and $B_{\max}=16\,384$. An unfinished sample scores zero, so the baseline accuracy is
+\begin{equation}
+A_{\mathrm{base}}=P(\tau<B_{\max})\;P(\text{correct}\mid\tau<B_{\max})\approx 0.093\times0.968\approx0.090 .
+\end{equation}
+The model is accurate when it stops, so the loss comes almost entirely from the factor $P(\tau<B_{\max})$. Forcing at $B$ gives
+\begin{equation}
+A(B)=P(\tau\le B)\;a_{\le B}+P(\tau>B)\;q(B),
+\end{equation}
+where $a_{\le B}$ is the accuracy of the samples that stop by themselves and $q(B)=P(\text{correct}\mid\tau>B,\text{ forced at }B)$. The intervention replaces an outcome of value zero by one of value $q(B)\ge0$. It can only lose the samples with $B<\tau<B_{\max}$, which are rare. It therefore helps whenever $q(B)$ exceeds that small loss.
+
+We expect $q(B)$ to be large because, by Section~\ref{sec:loops}, many looping samples already contain the answer. The forced continuation samples from $p(\cdot\mid x,y_{1:B},c)$, so it can use everything derived in $y_{1:B}$. The string $c$ changes the conditioning from ``still reasoning'', where \texttt{Wait} is a likely next word, to ``inside the answer box'', where the likely next tokens are the answer itself. Note also that the presence penalty of vLLM counts only tokens generated in the current request, so it starts empty in the continuation.
+
+\subsection{Choosing $B$ and $c$ without the test set}
+We drew 105 problems from the MATH \emph{training} split (15 per subject, seed 0), ran the baseline on them with 2 samples each, and tried 6 budgets with both strings. The baseline accuracy on this set is $9.0\%\pm2.6$.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$B$ (tokens) & 1\,024 & 2\,048 & 4\,096 & 8\,192 & 12\,288 & 15\,000 \\
+\midrule
+plain: accuracy (\%) & 7.1 & 9.5 & 13.8 & 15.7 & 17.1 & 18.6 \\
+boxed: accuracy (\%) & 16.2 & 23.3 & 32.4 & 36.7 & 38.6 & \textbf{39.0} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Standard errors are between 2.4 and 4.3 points. We selected \emph{boxed} with $B=15\,000$ and evaluated only this setting on MATH-500. The \emph{plain} string is much weaker: after \texttt{</think>} most of these samples keep reasoning until the 1\,024-token limit.
+
+\section{Results on MATH-500}\label{sec:results}
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$k=2$ samples, 16\,384-token budget & baseline & forced (boxed, $B=15\,000$) \\
+\midrule
+accuracy (\%) & $9.1\pm1.1$ & $\mathbf{48.4\pm2.0}$ \\
+samples that hit a length limit (\%) & 90.7 & 50.6 \\
+mean generated tokens & 15\,722 & 15\,071 \\
+\midrule
+paired accuracy difference (points) & & $+39.3\pm1.9$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+difficulty level & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+baseline accuracy (\%) & 30.2 & 17.8 & 11.0 & 3.5 & 0.4 \\
+forced accuracy (\%) & 82.6 & 74.4 & 56.7 & 39.8 & 21.6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Decomposition.} 910 of the 1\,000 samples were forced, of which 399 are correct ($q\approx0.44$). The other 90 are identical to the baseline, with 85 correct. No sample went from correct to wrong, and 393 went from wrong to correct.
+
+\textbf{Check of the mechanism.} Among forced samples whose first 15\,000 tokens already state the correct answer (the detector of Section~\ref{sec:loops}), 82.5\% are correct ($n=211$). Among the others, 32.2\% are correct ($n=699$). This supports the argument above, and shows that forcing also helps when the detector sees no stated answer.
+
+\textbf{Cost.} The token cost is slightly below the baseline (15\,071 vs.\ 15\,722 per sample), so the fix buys accuracy, not speed. A smaller $B$ is much cheaper and less accurate (dev: 32.4\% at $B=4\,096$). The whole study, including the dev baseline, the 12 dev settings and the test run, took 57 minutes on one A100 (80\,GB).
+
+\textbf{Side effects.} 503 of the 910 forced samples hit the 1\,024-token limit of the answer phase, often because the model starts checking again after the box; their accuracy is 28.0\%, against 63.4\% for those that stop. 112 samples write more than one box, and the grader takes the last. Some forced answers are bare guesses without any justification.
+
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item The fix treats the symptom. It does not stop the model from looping; it cuts the loop and asks for an answer.
+\item The test run continues from the first $B$ tokens of the course baseline's saved generations instead of regenerating them. A full run may differ slightly (GPU, numerical precision).
+\item There is one seed for the continuation, and only two strings $c$ were tried.
+\item The best $B$ is the largest one tried, and $12\,288$ is practically tied (38.6\% vs.\ 39.0\%). The 1\,024-token answer limit was not tuned.
+\item The dev set is small (105 problems).
+\item We did not test other sampling parameters, activation steering or fine-tuning.
+\end{itemize}
 
 \appendix
 \section{Commands}
-All numbers in Sections~\ref{sec:model} and~\ref{sec:loops} are produced by the following commands, run from the repository root
+The numbers in this report are produced by the following commands, run from the repository root
 (\texttt{baseline/math500.jsonl.gz} is the course baseline).
 \begin{verbatim}
 python verify_params.py          # parameter counts and weight shapes (Section 1)
-python analyze_baseline.py --baseline baseline/math500.jsonl.gz --out report/loops
+python analyze_baseline.py --baseline baseline/math500.jsonl.gz --out .
                                  # all numbers and the figure of Section 2
+python analysis/analyze_baseline.py      # exact-cycle and looser answer detectors (Section 2)
+
+# Sections 3-4 (needs a GPU; see experiments/README.md)
+bash experiments/setup_env.sh            # environment, model, dev set
+sbatch experiments/force_think.sbatch    # dev sweep, selection, MATH-500 run
+python starter/score.py runs/test_force/boxed_15000.jsonl --baseline baseline/math500.jsonl.gz
 \end{verbatim}
 The second command writes \texttt{loop\_numbers.tex} and \texttt{loop\_analysis.pdf}, which this document includes.
 
